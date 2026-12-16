@@ -44,6 +44,7 @@ use dive_deco::DecoModel;
 - supersaturation
     - GF99 (the raw percentage of the Bühlmann supersaturation at the current depth, i.e. super-saturation percent gradient)
     - GFsurf(the surfacing gradient factor, i.e. super-saturation percentage gradient relative to the surface)
+    - GFsurf @+5 (the surfacing gradient factor after 5 minutes at the current depth and breathing mix)
 - oxygen toxicity
     - CNS (central nervous system toxicity)
     - OTU (pulmonary oxygen toxicity)
@@ -485,6 +486,10 @@ Current tissue oversaturation as gradient factors.
 - `supersaturation() -> Supersaturation { gf_99, gf_surf }` - supersaturation in % relative to M-value ()
     - gf_99 (f64) - GF99, current oversaturation relative to ambient pressure
     - gf_surf (f64) - Surface GF, current oversaturation relative to surface pressure
+- `supersaturation_with_delta() -> SupersaturationWithDelta { gf_99, gf_surf, gf_surf_at_5 }` - returns the current supersaturation values and the projected Surface GF after 5 minutes at the current depth, breathing the current gas mix
+    - gf_99 (f64) - GF99, current oversaturation relative to ambient pressure
+    - gf_surf (f64) - Surface GF, current oversaturation relative to surface pressure
+    - gf_surf_at_5 (f64) - projected Surface GF after 5 minutes at the current depth and breathing mix
 
 ```rust
 // given model state after 120 seconds at 40 meters breathing air
@@ -492,6 +497,10 @@ Current tissue oversaturation as gradient factors.
 
 // on-gassing, gf99: 0%, surfGF: 71%
 let supersaturation = model.supersaturation(); // Supersaturation { gf_99: 0.0, gf_surf: 71.09852831834125 }
+
+// includes the projected Surface GF after 5 minutes at the current depth and gas mix
+let supersaturation_with_delta = model.supersaturation_with_delta();
+// SupersaturationWithDelta { gf_99: ..., gf_surf: ..., gf_surf_at_5: ... }
 ```
 
 ##### CNS (Central Nervous System Toxicity)

@@ -39,6 +39,14 @@ pub struct Supersaturation {
     pub gf_surf: f64,
 }
 
+#[derive(Debug, PartialEq, Clone)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub struct SupersaturationWithDelta {
+    pub gf_99: f64,
+    pub gf_surf: f64,
+    pub gf_surf_at_5: f64,
+}
+
 impl Compartment {
     pub fn new(no: u8, params: ZHLParams, model_config: BuhlmannConfig) -> Self {
         let init_gas = Gas::air();

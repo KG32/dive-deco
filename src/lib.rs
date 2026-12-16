@@ -6,6 +6,7 @@ mod common;
 
 pub use buhlmann::{
     BuehlmannConfig, BuehlmannModel, BuhlmannConfig, BuhlmannModel, Compartment, Supersaturation,
+    SupersaturationWithDelta,
 };
 
 pub use common::{

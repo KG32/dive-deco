@@ -1,5 +1,6 @@
 use dive_deco::{
-    BuhlmannConfig, BuhlmannModel, CeilingType, DecoModel, Depth, Gas, Supersaturation, Time,
+    BuhlmannConfig, BuhlmannModel, CeilingType, DecoModel, Depth, Gas, Supersaturation,
+    SupersaturationWithDelta, Time,
 };
 pub mod fixtures;
 
@@ -54,6 +55,24 @@ fn test_gfs() {
 }
 
 #[test]
+fn test_supersaturation_with_delta() {
+    let mut model = fixtures::model_default();
+    let air = Gas::air();
+    let depth = Depth::from_meters(50.);
+    model.record(depth, Time::from_minutes(20.), &air);
+    let supersaturation = model.supersaturation();
+    let supersaturation_with_delta = model.supersaturation_with_delta();
+    assert_eq!(supersaturation_with_delta.gf_99, supersaturation.gf_99);
+    assert_eq!(supersaturation_with_delta.gf_surf, supersaturation.gf_surf);
+    model.record(depth, Time::from_minutes(5.), &air);
+    let supersaturation_2 = model.supersaturation_with_delta();
+    assert_eq!(
+        supersaturation_2.gf_surf,
+        supersaturation_with_delta.gf_surf_at_5
+    );
+}
+
+#[test]
 fn test_initial_gfs() {
     let mut model = fixtures::model_default();
     let air = Gas::new(0.21, 0.);
@@ -84,16 +103,19 @@ fn test_model_records_equality() {
         model2.ceiling().as_meters().floor()
     );
 
-    let Supersaturation {
+    let SupersaturationWithDelta {
         gf_99: model1_gf_99,
         gf_surf: model1_gf_surf,
-    } = model1.supersaturation();
-    let Supersaturation {
+        gf_surf_at_5: model1_gf_surf_at_5,
+    } = model1.supersaturation_with_delta();
+    let SupersaturationWithDelta {
         gf_99: model2_gf_99,
         gf_surf: model2_gf_surf,
-    } = model1.supersaturation();
+        gf_surf_at_5: model2_gf_surf_at_5,
+    } = model1.supersaturation_with_delta();
     assert_eq!(model1_gf_99.floor(), model2_gf_99.floor());
     assert_eq!(model1_gf_surf.floor(), model2_gf_surf.floor());
+    assert_eq!(model1_gf_surf_at_5.floor(), model2_gf_surf_at_5.floor());
 }
 
 #[test]
