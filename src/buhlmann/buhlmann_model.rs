@@ -1,5 +1,5 @@
 use crate::buhlmann::buhlmann_config::BuhlmannConfig;
-use crate::buhlmann::compartment::{Compartment, Supersaturation};
+use crate::buhlmann::compartment::{Compartment, Supersaturation, SupersaturationWithDelta};
 use crate::buhlmann::zhl_values::{ZHLParams, ZHL_16C_N2_16A_HE_VALUES};
 use crate::common::{abs, ceil, powf};
 use crate::common::{
@@ -261,6 +261,25 @@ impl BuhlmannModel {
         Supersaturation {
             gf_99: acc_gf_99,
             gf_surf: acc_gf_surf,
+        }
+    }
+
+    pub fn supersaturation_with_delta(&self) -> SupersaturationWithDelta {
+        let Supersaturation { gf_99, gf_surf } = self.supersaturation();
+        let mut gf_surf_at_5 = gf_surf;
+
+        if !self.is_sim() {
+            let mut nested_model = self.fork();
+            let dive_state = nested_model.dive_state();
+            nested_model.record(dive_state.depth, Time::from_minutes(5.), &dive_state.gas);
+            let nested_saturation = nested_model.supersaturation();
+            gf_surf_at_5 = nested_saturation.gf_surf;
+        }
+
+        SupersaturationWithDelta {
+            gf_99,
+            gf_surf,
+            gf_surf_at_5,
         }
     }
 
